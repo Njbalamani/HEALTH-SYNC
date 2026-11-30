@@ -1,0 +1,91 @@
+spring:
+  application:
+    name: healthsync
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/healthsync}
+    username: ${SPRING_DATASOURCE_USERNAME:healthsync}
+    password: ${SPRING_DATASOURCE_PASSWORD:healthsync}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
+        jdbc:
+          batch_size: 25
+        order_inserts: true
+        order_updates: true
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      timeout: 2s
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        linger.ms: 20
+        acks: all
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: ${SERVER_SERVLET_CONTEXT_PATH:}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+jwt:
+  secret: ${JWT_SECRET}
+  access-token-minutes: ${JWT_ACCESS_TOKEN_MINUTES:30}
+  refresh-token-days: ${JWT_REFRESH_TOKEN_DAYS:7}
+
+healthsync:
+  security:
+    encryption-key: ${HEALTHSYNC_ENCRYPTION_KEY}
+    cors-allowed-origins: ${HEALTHSYNC_CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:4173}
+  bootstrap:
+    admin-email: ${HEALTHSYNC_ADMIN_EMAIL:admin@healthsync.local}
+    admin-password: ${HEALTHSYNC_ADMIN_PASSWORD}
+    admin-full-name: HealthSync Administrator
+  storage:
+    documents: ${HEALTHSYNC_DOCUMENT_STORAGE:./storage/documents}
+  kafka:
+    notification-topic: ${HEALTHSYNC_NOTIFICATION_TOPIC:healthsync.notifications}
+  payments:
+    sandbox-only: ${HEALTHSYNC_PAYMENTS_SANDBOX_ONLY:true}
+
+logging:
+  level:
+    com.healthsync: INFO
+    org.springframework.security: WARN
